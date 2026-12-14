@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barbados Vacation Rentals and Attractions – Working Example for BHTA</title>
+<script src="d3.min.js"></script>
+<style>
+:root{--font-anthropic-sans:Arial,Helvetica,sans-serif;--font-anthropic-serif:Georgia,'Times New Roman',serif;--color-fg:#14212B;--color-fg-muted:#5A6670;--color-bg:#FFFFFF;--color-panel:#FFFFFF;--color-border-line:#DCE3E8;--color-ok:#0E7A6E;--color-warn:#B45309;--color-bad:#B0234F;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:19px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:28px;--cds-pad-lg:18px;--cds-radius:6px;
+--cds-chart-grid:#EEF1F4;--cds-chart-axis:#C5CDD4;--cds-text-secondary:#5A6670;--cds-surface-popover:#FFFFFF;--cds-border:#DCE3E8;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12)}
+body{margin:0;background:#F6F8FA}
+.site-wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+.site-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-family:Arial,sans-serif;font-size:13px;color:#5A6670}
+.site-top b{color:#0E2238;letter-spacing:.08em}
+.site-foot{margin-top:32px;font-family:Arial,sans-serif;font-size:13px;color:#5A6670;line-height:1.6;border-top:1px solid #DCE3E8;padding-top:14px}
+.site-foot a{color:#0A6FA6}
+.dash-skeleton{color:transparent;background:#EEF1F4;border-radius:4px}
+.bx summary{cursor:pointer}
+</style>
+<script>
+window.__DATA = {"str_areas": "parish,area,active_listings,adr_bbd,occupancy_pct,annual_revenue_bbd\nSaint James,Mount Standfast,403,1225,38,103000\nSaint James,Holetown,284,630,46,71400\nSaint James,Fitts Village,81,675,45,85400\nSaint James,Paynes Bay Beach,30,1300,41,94100\nChrist Church,St. Lawrence,316,450,48,\nChrist Church,Bridgetown (Christ Church),205,475,46,\nChrist Church,Maxwell,272,470,42,\nChrist Church,Enterprise,156,440,44,\nChrist Church,Thornbury Hill,72,330,44,\nChrist Church,Oistins,205,415,43,\nChrist Church,Silver Sands,73,490,35,\nChrist Church,Christ Church,34,335,37,\nChrist Church,Chancery Lane,42,320,34,\nChrist Church,Ealing Park,30,385,33,\nSaint Peter,Speightstown,62,913,45,88362\nSaint Peter,Mullins,63,927,41,83582\nSaint Peter,Retreat,57,472,42,49986\nSaint Michael,Bridgetown (St Michael),366,407,45.5,50744\n", "str_bridgetown_monthly": "month,occupancy_pct,adr_bbd\n2025-10,40.8,379\n2025-11,50.5,386\n2025-12,51.9,415\n2026-01,62.5,427\n2026-02,63.7,423\n2026-03,56.8,417\n2026-04,44.0,401\n2026-05,39.2,382\n2026-06,43.2,369\n2026-07,42.0,372\n2026-08,41.0,374\n2026-09,37.8,360\n", "str_national_sources": "provider,period,active_listings,occupancy_pct,note\nAirbtics,Sep 2025 - Aug 2026,3746,63,\"Airbnb listings, whole island\"\nBnbCalc,12 months to Sep 2026,3166,45,Airbnb and Vrbo; page also shows 35% in its text\n", "sample_attractions": "month,category,visitors,capacity,revenue_bbd\n2025-11,Heritage and museums,7380,13000,266000\n2025-11,Nature and parks,11870,20300,361900\n2025-11,Tours and cruises,9350,16000,1292700\n2025-11,Water sports,6600,11600,704400\n2025-11,Food and rum experiences,5570,10200,491500\n2025-12,Heritage and museums,8890,13000,316200\n2025-12,Nature and parks,13530,20300,400800\n2025-12,Tours and cruises,10230,16000,1389700\n2025-12,Water sports,7300,11600,787300\n2025-12,Food and rum experiences,6500,10200,590000\n2026-01,Heritage and museums,9800,13000,338700\n2026-01,Nature and parks,14810,20300,431100\n2026-01,Tours and cruises,11730,16000,1610000\n2026-01,Water sports,8840,11600,980700\n2026-01,Food and rum experiences,7980,10200,738900\n2026-02,Heritage and museums,10570,13000,359000\n2026-02,Nature and parks,16960,20300,498800\n2026-02,Tours and cruises,13810,16000,1949900\n2026-02,Water sports,10140,11600,1147500\n2026-02,Food and rum experiences,8650,10200,796100\n2026-03,Heritage and museums,11470,13000,393600\n2026-03,Nature and parks,18200,20300,550600\n2026-03,Tours and cruises,14070,16000,2026500\n2026-03,Water sports,9850,11600,1108000\n2026-03,Food and rum experiences,8410,10200,753600\n2026-04,Heritage and museums,10960,13000,386900\n2026-04,Nature and parks,16470,20300,508300\n2026-04,Tours and cruises,12520,16000,1792400\n2026-04,Water sports,9110,11600,997700\n2026-04,Food and rum experiences,8240,10200,721300\n2026-05,Heritage and museums,8570,13000,308600\n2026-05,Nature and parks,13180,20300,404300\n2026-05,Tours and cruises,10630,16000,1481700\n2026-05,Water sports,8030,11600,859200\n2026-05,Food and rum experiences,7130,10200,625500\n2026-06,Heritage and museums,7020,13000,251300\n2026-06,Nature and parks,11350,20300,339000\n2026-06,Tours and cruises,9140,16000,1244600\n2026-06,Water sports,6590,11600,706700\n2026-06,Food and rum experiences,5560,10200,500500\n2026-07,Heritage and museums,8190,13000,285400\n2026-07,Nature and parks,12760,20300,372300\n2026-07,Tours and cruises,9720,16000,1326500\n2026-07,Water sports,6820,11600,750300\n2026-07,Food and rum experiences,5930,10200,547200\n2026-08,Heritage and museums,8690,13000,295800\n2026-08,Nature and parks,13000,20300,380200\n2026-08,Tours and cruises,10030,16000,1404400\n2026-08,Water sports,7440,11600,839100\n2026-08,Food and rum experiences,6770,10200,625900\n2026-09,Heritage and museums,6750,13000,230300\n2026-09,Nature and parks,10590,20300,317700\n2026-09,Tours and cruises,8630,16000,1238800\n2026-09,Water sports,6470,11600,731100\n2026-09,Food and rum experiences,5640,10200,509700\n2026-10,Heritage and museums,6260,13000,219100\n2026-10,Nature and parks,10090,20300,310400\n2026-10,Tours and cruises,8000,16000,1150500\n2026-10,Water sports,5660,11600,625200\n2026-10,Food and rum experiences,4770,10200,419500\n", "sample_rental_returns": "property_type,units_reporting,occupancy_pct,adr_bbd,avg_stay_nights\nLuxury villa (4+ bedrooms),42,52,2450,9.1\nVilla or house (2-3 bedrooms),88,58,890,7.4\nApartment or condo,156,63,420,6.2\nShared room or guest room,37,55,165,4.3\n"};
+(function(){
+  const raw = {}; for (const k in window.__DATA) raw[k] = d3.csvParse(window.__DATA[k]);
+  const calcs = {}, draws = [];
+  const dash = window.dash = {
+    colors: ['#0A6FA6','#B0234F','#0E7A6E','#1E40AF','#C2410C'],
+    calc(id, spec){ calcs[id] = spec; },
+    data(id){
+      if (raw[id]) { const d = raw[id]; return {status:'ok', data:d}; }
+      if (calcs[id]) { const s = calcs[id]; return {status:'ok', data: s.fn(...s.inputs.map((i)=>dash.data(i).data))}; }
+      return {status:'missing', data:[]};
+    },
+    draw(name, fn){ draws.push([name, fn]); },
+    onData(fn){ fn(); }
+  };
+  const run = () => draws.forEach(([n, fn]) => document.querySelectorAll('[data-draw="'+n+'"]').forEach((el) => { try { fn(el); } catch (e) { console.error(n, e); } }));
+  window.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.dash-skeleton').forEach((e)=>e.classList.remove('dash-skeleton')); run(); });
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 150); });
+})();
+</script>
+</head><body><div class="site-wrap">
+<div class="site-top"><b>CDS GROUP</b><span>Prepared for the Barbados Hotel &amp; Tourism Association · December 2026</span></div>
+<style>
+.bx{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.bx h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.bx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.bx h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.bx p{margin:0}
+.bx-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.bx-lead{font-size:var(--cds-font-size-body);max-width:72ch}
+.bx-tags{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm)}
+.bx-tag{font-size:var(--cds-font-size-caption);border-radius:999px;padding:2px 10px;border:1px solid var(--color-border-line)}
+.bx-tag-pub{border-color:var(--color-ok);color:var(--color-ok)}
+.bx-tag-sam{border-color:var(--color-warn);color:var(--color-warn)}
+.bx-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.bx-sechead{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm)}
+.bx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.bx-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.bx-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.bx-card-sam{border-style:dashed;border-color:var(--color-warn)}
+.bx-num{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.bx-chart{position:relative;min-height:260px;width:100%}
+.bx-chart svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.bx-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.bx-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bx-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--sw)}
+.bx-tablewrap{overflow-x:auto}
+.bx table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.bx th,.bx td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:left}
+.bx th.r,.bx td.r{text-align:right}
+.bx details{font-size:var(--cds-font-size-body)}
+.bx details ul{margin:8px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:4px}
+</style>
+
+<div class="bx">
+<header id="top" class="bx-sec">
+<h1>Barbados vacation rentals and attractions</h1>
+<p class="bx-lead">Public listing data shows <b data-draw="lead-listings" data-source="kpi" data-field="listings" data-row="0">—</b> active short-term rentals across <b data-draw="lead-areas" data-source="kpi" data-field="areas" data-row="0">—</b> tracked areas, at <b data-draw="lead-occ" data-source="kpi" data-field="occupancy_pct" data-row="0">—</b>% average occupancy. Attractions have no public source, so that section uses sample figures to show what member returns would give.</p>
+<p class="bx-muted">A working example prepared by CDS Group for the Barbados Hotel &amp; Tourism Association. Money in Barbados dollars (BBD).</p>
+<div class="bx-tags"><span class="bx-tag bx-tag-pub">Public data: secondary, listing-based</span><span class="bx-tag bx-tag-sam">Sample data: illustrative, not real</span></div>
+</header>
+
+<section id="rentals" class="bx-sec">
+<div class="bx-sechead"><h2>Vacation rentals: public listing data</h2><span class="bx-tag bx-tag-pub">Public data</span></div>
+<p class="bx-muted">AirROI area pages, 12 months to October 2026. Covers Airbnb-listed homes in four parishes; areas with fewer than 30 listings are not ranked by the source and are left out.</p>
+
+<div class="bx-grid">
+<div class="bx-card" id="kpi-listings" data-embeddable><p class="bx-muted">Active listings, tracked areas</p><p class="bx-num dash-skeleton" data-draw="k-listings" data-source="kpi" data-field="listings" data-row="0">—</p></div>
+<div class="bx-card" id="kpi-occ" data-embeddable><p class="bx-muted">Average occupancy (weighted by listings)</p><p class="bx-num dash-skeleton" data-draw="k-occ" data-source="kpi" data-field="occupancy_pct" data-row="0">—</p></div>
+<div class="bx-card" id="kpi-adr" data-embeddable><p class="bx-muted">Average nightly rate (weighted)</p><p class="bx-num dash-skeleton" data-draw="k-adr" data-source="kpi" data-field="adr_bbd" data-row="0">—</p></div>
+<div class="bx-card" id="kpi-areas" data-embeddable><p class="bx-muted">Areas tracked</p><p class="bx-num dash-skeleton" data-draw="k-areas" data-source="kpi" data-field="areas" data-row="0">—</p></div>
+</div>
+
+<div class="bx-grid2">
+<div class="bx-card" id="chart-areas" data-embeddable>
+<h3>Listings by area, with occupancy</h3>
+<p class="bx-muted">Bar length is active listings; the label is occupancy. Point at a bar for the nightly rate.</p>
+<div class="bx-legend"><span data-sw="0">Saint James</span><span data-sw="1">Christ Church</span><span data-sw="2">Saint Peter</span><span data-sw="3">Saint Michael</span></div>
+<div class="bx-chart" data-draw="areas" data-source="str_areas" style="min-height:520px"></div>
+</div>
+<div class="bx-card" id="chart-season" data-embeddable>
+<h3>Seasonality: Bridgetown (St Michael)</h3>
+<p class="bx-muted">Monthly occupancy, October 2025 to September 2026. Point at a month for the nightly rate.</p>
+<div class="bx-chart" data-draw="season" data-source="str_bridgetown_monthly"></div>
+<h3 style="margin-top:12px">The island total depends on who you ask</h3>
+<p class="bx-muted">Two public providers, similar periods. A BHTA view would combine one licensed source with members' own returns, so the number is agreed.</p>
+<div class="bx-tablewrap"><table data-source="str_national_sources" data-row-key="provider">
+<thead><tr><th data-field="provider">Provider</th><th data-field="period">Period</th><th class="r" data-field="active_listings">Listings</th><th class="r" data-field="occupancy_pct">Occupancy %</th></tr></thead>
+<tbody data-draw="nat"></tbody></table></div>
+</div>
+</div>
+
+<div class="bx-card" id="table-areas">
+<h3>All tracked areas</h3>
+<div class="bx-tablewrap"><table data-source="str_areas" data-row-key="area">
+<thead><tr><th data-field="parish">Parish</th><th data-field="area">Area</th><th class="r" data-field="active_listings">Listings</th><th class="r" data-field="occupancy_pct">Occupancy %</th><th class="r" data-field="adr_bbd">Nightly rate (BBD)</th><th class="r" data-field="annual_revenue_bbd">Revenue per listing (BBD/yr)</th></tr></thead>
+<tbody data-draw="areatable"></tbody></table></div>
+<p class="bx-muted">Revenue per listing is not published for Christ Church areas.</p>
+</div>
+</section>
+
+<section id="agencies" class="bx-sec">
+<div class="bx-sechead"><h2>Rental agencies and shared accommodation: what member returns would add</h2><span class="bx-tag bx-tag-sam">Sample data</span></div>
+<p class="bx-muted">Listing sites miss homes let directly by real estate companies. A short monthly return from agency members fills that gap and splits results by property type. Figures below are invented to show the format.</p>
+<div class="bx-card bx-card-sam" id="table-agencies">
+<div class="bx-tablewrap"><table data-source="sample_rental_returns" data-row-key="property_type">
+<thead><tr><th data-field="property_type">Property type</th><th class="r" data-field="units_reporting">Units reporting</th><th class="r" data-field="occupancy_pct">Occupancy %</th><th class="r" data-field="adr_bbd">Nightly rate (BBD)</th><th class="r" data-field="avg_stay_nights">Average stay (nights)</th></tr></thead>
+<tbody data-draw="agencytable"></tbody></table></div>
+</div>
+</section>
+
+<section id="attractions" class="bx-sec">
+<div class="bx-sechead"><h2>Attractions: what member returns would show</h2><span class="bx-tag bx-tag-sam">Sample data</span></div>
+<p class="bx-muted">There is no public data source for Barbados attractions. Each attraction member would send visitors, capacity and revenue once a month, or feed it from a ticketing system. Figures below are invented, by category only, to show the format.</p>
+<div class="bx-grid">
+<div class="bx-card bx-card-sam" id="kpi-att-visitors"><p class="bx-muted">Visitors, 12 months (sample)</p><p class="bx-num dash-skeleton" data-draw="a-visitors" data-source="att_kpi" data-field="visitors" data-row="0">—</p></div>
+<div class="bx-card bx-card-sam" id="kpi-att-cap"><p class="bx-muted">Capacity used (sample)</p><p class="bx-num dash-skeleton" data-draw="a-cap" data-source="att_kpi" data-field="capacity_used_pct" data-row="0">—</p></div>
+<div class="bx-card bx-card-sam" id="kpi-att-rev"><p class="bx-muted">Revenue per visitor (sample)</p><p class="bx-num dash-skeleton" data-draw="a-rev" data-source="att_kpi" data-field="revenue_per_visitor_bbd" data-row="0">—</p></div>
+</div>
+<div class="bx-grid2">
+<div class="bx-card bx-card-sam" id="chart-att-month">
+<h3>Monthly visitors by category (sample)</h3>
+<div class="bx-legend"><span data-sw="0">Heritage and museums</span><span data-sw="1">Nature and parks</span><span data-sw="2">Tours and cruises</span><span data-sw="3">Water sports</span><span data-sw="4">Food and rum experiences</span></div>
+<div class="bx-chart" data-draw="attmonth" data-source="sample_attractions"></div>
+</div>
+<div class="bx-card bx-card-sam" id="chart-att-cap">
+<h3>Capacity used by category (sample)</h3>
+<p class="bx-muted">Visitors as a share of monthly capacity, over 12 months.</p>
+<div class="bx-chart" data-draw="attcap" data-source="att_bycat"></div>
+</div>
+</div>
+</section>
+
+<details id="how">
+<summary>How this would work for BHTA</summary>
+<ul>
+<li>Vacation rentals: one licensed listing-data feed (for example AirDNA or AirROI) for the whole island, refreshed monthly.</li>
+<li>Agency and shared-accommodation members: a short monthly return, or a feed from their booking system. Each member sees only its own figures; BHTA sees totals.</li>
+<li>Attractions: monthly visitors, capacity and revenue from each attraction member, or a feed from ticketing systems.</li>
+<li>All three sit beside BHTA's existing STR hotel data in one view.</li>
+</ul>
+</details>
+</div>
+
+<script>
+const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+const fmtInt = d3.format(',');
+
+dash.calc('kpi', {
+  title: 'Headline figures, tracked areas',
+  description: 'Total listings, and occupancy and nightly rate weighted by each area\'s listings.',
+  inputs: ['str_areas'],
+  fn: (areas) => {
+    const rows = areas.map((r) => ({l: +r.active_listings, o: +r.occupancy_pct, a: +r.adr_bbd}));
+    const listings = d3.sum(rows, (r) => r.l);
+    const occ = d3.sum(rows, (r) => r.l * r.o) / listings;
+    const adr = d3.sum(rows, (r) => r.l * r.a) / listings;
+    return [{listings, occupancy_pct: Math.round(occ * 10) / 10, adr_bbd: Math.round(adr), areas: rows.length}];
+  }
+});
+
+dash.calc('att_kpi', {
+  title: 'Attraction totals (sample)',
+  description: 'Twelve-month visitors, capacity used and revenue per visitor from the sample attraction returns.',
+  inputs: ['sample_attractions'],
+  fn: (att) => {
+    const v = d3.sum(att, (r) => +r.visitors), c = d3.sum(att, (r) => +r.capacity), rev = d3.sum(att, (r) => +r.revenue_bbd);
+    return [{visitors: v, capacity_used_pct: Math.round(v / c * 1000) / 10, revenue_per_visitor_bbd: Math.round(rev / v)}];
+  }
+});
+
+dash.calc('att_bycat', {
+  title: 'Attractions by category (sample)',
+  description: 'Twelve-month visitors and capacity used for each sample category.',
+  inputs: ['sample_attractions'],
+  fn: (att) => d3.rollups(att, (g) => {
+    const v = d3.sum(g, (r) => +r.visitors), c = d3.sum(g, (r) => +r.capacity);
+    return {visitors: v, capacity_used_pct: Math.round(v / c * 1000) / 10};
+  }, (r) => r.category).map(([category, x]) => ({category, ...x}))
+});
+
+const one = (id, field, fmt) => (el) => {
+  const d = dash.data(id);
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  el.textContent = d.status === 'ok' && d.data && d.data[0] ? fmt(d.data[0][field]) : '—';
+};
+dash.draw('lead-listings', one('kpi', 'listings', fmtInt));
+dash.draw('lead-areas', one('kpi', 'areas', String));
+dash.draw('lead-occ', one('kpi', 'occupancy_pct', (v) => v.toFixed(1)));
+dash.draw('k-listings', one('kpi', 'listings', fmtInt));
+dash.draw('k-occ', one('kpi', 'occupancy_pct', (v) => v.toFixed(1) + '%'));
+dash.draw('k-adr', one('kpi', 'adr_bbd', (v) => 'BBD ' + fmtInt(v)));
+dash.draw('k-areas', one('kpi', 'areas', String));
+dash.draw('a-visitors', one('att_kpi', 'visitors', fmtInt));
+dash.draw('a-cap', one('att_kpi', 'capacity_used_pct', (v) => v.toFixed(1) + '%'));
+dash.draw('a-rev', one('att_kpi', 'revenue_per_visitor_bbd', (v) => 'BBD ' + fmtInt(v)));
+
+window.bxTip = (el) => {
+  const t = document.createElement('div');
+  t.className = 'bx-tip'; t.hidden = true; el.appendChild(t);
+  return {
+    show(ev, lines) {
+      t.replaceChildren(...lines.map((s, i) => { const d = document.createElement('div'); d.textContent = s; if (i === 0) d.style.fontWeight = '600'; return d; }));
+      t.hidden = false;
+      const b = el.getBoundingClientRect();
+      let x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+      if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
+      t.style.left = x + 'px'; t.style.top = y + 'px';
+    },
+    hide() { t.hidden = true; }
+  };
+};
+window.bxFail = (el, msg) => { const p = document.createElement('p'); p.className = 'bx-muted'; p.textContent = msg; el.replaceChildren(p); };
+</script>
+
+<script>
+const parishes = ['Saint James', 'Christ Church', 'Saint Peter', 'Saint Michael'];
+
+dash.draw('areas', (el) => {
+  const d = dash.data('str_areas');
+  if (d.status === 'error') return bxFail(el, 'Area data failed to load.');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const rows = d.data.map((r) => ({...r, l: +r.active_listings, o: +r.occupancy_pct, a: +r.adr_bbd})).sort((a, b) => b.l - a.l);
+  const W = el.clientWidth, rowH = 26;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', 'Horizontal bars of active listings by area, labelled with occupancy');
+  const lab = svg.append('g');
+  lab.selectAll('text').data(rows).join('text').text((r) => r.area);
+  let left = 0; lab.selectAll('text').each(function () { left = Math.max(left, this.getComputedTextLength()); });
+  left = Math.min(left + 10, W * 0.45);
+  const right = 44, top = 4, H = top + rows.length * rowH + 4;
+  svg.attr('height', H);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.l)]).range([0, Math.max(40, W - left - right)]);
+  const y = (i) => top + i * rowH;
+  lab.selectAll('text').attr('x', left - 8).attr('y', (r, i) => y(i) + rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end');
+  const tip = bxTip(el);
+  const g = svg.append('g').attr('transform', `translate(${left},0)`);
+  g.selectAll('rect').data(rows).join('rect')
+    .attr('x', 0).attr('y', (r, i) => y(i) + 4).attr('height', rowH - 8).attr('width', (r) => x(r.l)).attr('rx', 2)
+    .style('fill', (r) => dash.colors[parishes.indexOf(r.parish)] || dash.colors[0])
+    .on('pointermove', (ev, r) => tip.show(ev, [r.area, r.parish, fmtInt(r.l) + ' listings', r.o + '% occupancy', 'BBD ' + fmtInt(r.a) + ' a night']))
+    .on('pointerleave', () => tip.hide());
+  g.selectAll('text.v').data(rows).join('text').attr('class', 'v')
+    .attr('x', (r) => x(r.l) + 6).attr('y', (r, i) => y(i) + rowH / 2).attr('dy', '0.35em').text((r) => r.o + '%');
+});
+
+dash.draw('season', (el) => {
+  const d = dash.data('str_bridgetown_monthly');
+  if (d.status === 'error') return bxFail(el, 'Monthly data failed to load.');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const rows = d.data.map((r) => ({m: d3.utcParse('%Y-%m')(r.month), o: +r.occupancy_pct, a: +r.adr_bbd}));
+  const W = el.clientWidth, H = 240, m = {t: 12, r: 26, b: 28, l: 40};
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Line chart of monthly occupancy in Bridgetown, peaking in January and February');
+  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.m)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, 70]).range([H - m.b, m.t]);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 6).tickFormat(d3.utcFormat('%b %y')).tickSizeOuter(0)).call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + '%').tickSize(-(W - m.l - m.r))).call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.m)).y((r) => y(r.o)));
+  const tip = bxTip(el);
+  svg.selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.m)).attr('cy', (r) => y(r.o)).attr('r', 4).style('fill', dash.colors[0])
+    .on('pointermove', (ev, r) => tip.show(ev, [d3.utcFormat('%B %Y')(r.m), r.o + '% occupancy', 'BBD ' + fmtInt(r.a) + ' a night']))
+    .on('pointerleave', () => tip.hide());
+});
+
+const tableDraw = (id, cols) => (tb) => {
+  const d = dash.data(id);
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length;
+    td.textContent = d.status === 'error' ? 'This table failed to load.' : '—';
+    return;
+  }
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    cols.forEach(([f, fmt, right]) => { const td = tr.insertCell(); const v = r[f]; td.textContent = v === null || v === '' ? '—' : fmt(v); if (right) td.className = 'r'; });
+  });
+};
+const n0 = (v) => fmtInt(+v), n1 = (v) => (+v).toFixed(1), txt = (v) => v;
+dash.draw('nat', tableDraw('str_national_sources', [['provider', txt], ['period', txt], ['active_listings', n0, 1], ['occupancy_pct', txt, 1]]));
+dash.draw('areatable', tableDraw('str_areas', [['parish', txt], ['area', txt], ['active_listings', n0, 1], ['occupancy_pct', txt, 1], ['adr_bbd', n0, 1], ['annual_revenue_bbd', n0, 1]]));
+dash.draw('agencytable', tableDraw('sample_rental_returns', [['property_type', txt], ['units_reporting', n0, 1], ['occupancy_pct', txt, 1], ['adr_bbd', n0, 1], ['avg_stay_nights', n1, 1]]));
+</script>
+
+<script>
+const attCats = ['Heritage and museums', 'Nature and parks', 'Tours and cruises', 'Water sports', 'Food and rum experiences'];
+
+document.querySelectorAll('.bx [data-sw]').forEach((s) => s.style.setProperty('--sw', dash.colors[+s.dataset.sw] || dash.colors[0]));
+
+dash.draw('attmonth', (el) => {
+  const d = dash.data('sample_attractions');
+  if (d.status === 'error') return bxFail(el, 'Attraction data failed to load.');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const p = d3.utcParse('%Y-%m');
+  const series = attCats.map((c) => ({c, pts: d.data.filter((r) => r.category === c).map((r) => ({m: p(r.month), v: +r.visitors}))}));
+  const all = series.flatMap((s) => s.pts);
+  const W = el.clientWidth, H = 240, m = {t: 12, r: 26, b: 28, l: 52};
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Sample line chart of monthly visitors for five attraction categories');
+  const x = d3.scaleUtc().domain(d3.extent(all, (r) => r.m)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(all, (r) => r.v)]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 6).tickFormat(d3.utcFormat('%b %y')).tickSizeOuter(0)).call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W - m.l - m.r))).call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  const tip = bxTip(el);
+  series.forEach((s, i) => {
+    svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.m)).y((r) => y(r.v)));
+    svg.append('g').selectAll('circle').data(s.pts).join('circle').attr('cx', (r) => x(r.m)).attr('cy', (r) => y(r.v)).attr('r', 3).style('fill', dash.colors[i])
+      .on('pointermove', (ev, r) => tip.show(ev, [s.c, d3.utcFormat('%B %Y')(r.m), fmtInt(r.v) + ' visitors (sample)']))
+      .on('pointerleave', () => tip.hide());
+  });
+});
+
+dash.draw('attcap', (el) => {
+  const d = dash.data('att_bycat');
+  if (d.status === 'error') return bxFail(el, 'Attraction data failed to load.');
+  if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
+  el.replaceChildren();
+  const rows = [...d.data].sort((a, b) => b.capacity_used_pct - a.capacity_used_pct);
+  const W = el.clientWidth, rowH = 34;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', 'Sample bars of capacity used by attraction category');
+  const lab = svg.append('g');
+  lab.selectAll('text').data(rows).join('text').text((r) => r.category);
+  let left = 0; lab.selectAll('text').each(function () { left = Math.max(left, this.getComputedTextLength()); });
+  left = Math.min(left + 10, W * 0.5);
+  const H = rows.length * rowH + 8; svg.attr('height', H);
+  const x = d3.scaleLinear().domain([0, 100]).range([0, Math.max(40, W - left - 48)]);
+  lab.selectAll('text').attr('x', left - 8).attr('y', (r, i) => i * rowH + rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end');
+  const tip = bxTip(el);
+  const g = svg.append('g').attr('transform', `translate(${left},0)`);
+  g.selectAll('rect').data(rows).join('rect').attr('y', (r, i) => i * rowH + 7).attr('height', rowH - 14).attr('width', (r) => x(r.capacity_used_pct)).attr('rx', 2)
+    .style('fill', (r) => dash.colors[attCats.indexOf(r.category)] || dash.colors[0])
+    .on('pointermove', (ev, r) => tip.show(ev, [r.category, r.capacity_used_pct + '% of capacity', fmtInt(r.visitors) + ' visitors (sample)']))
+    .on('pointerleave', () => tip.hide());
+  g.selectAll('text.v').data(rows).join('text').attr('class', 'v').attr('x', (r) => x(r.capacity_used_pct) + 6).attr('y', (r, i) => i * rowH + rowH / 2).attr('dy', '0.35em').text((r) => r.capacity_used_pct + '%');
+});
+</script>
+
+<div class="site-foot">
+<p><b>Sources.</b> Public data: AirROI public area pages for Saint James, Christ Church, Saint Peter and Saint Michael (Bridgetown), 12 months to October 2026, BBD; Airbtics and BnbCalc island pages for the provider comparison. These are secondary, listing-based figures copied for illustration. Sample data: rental agency and attraction figures are invented by CDS to show the format and are not real.</p>
+<p>CDS Group · thecdsgroups.com</p>
+</div>
+</div></body></html>
